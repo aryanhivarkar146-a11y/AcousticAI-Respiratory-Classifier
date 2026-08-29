@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AcousticAI — Respiratory Acoustic Screening</title>
+  <meta name="description" content="Offline Edge-AI Respiratory Acoustic Classification System">
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Navigation Header -->
+    <header class="top-header">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <i class="ph-bold ph-wave-pulse"></i>
+        </div>
+        <div class="logo-text">
+          <h1>AcousticAI <span class="badge-edge">EDGE AI</span></h1>
+          <p>Offline Respiratory Acoustic Screening</p>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-pill" id="backendStatusPill">
+          <span class="status-dot pulsing"></span>
+          <span id="backendStatusText">Connecting to Edge Engine...</span>
+        </div>
+        <div class="device-pill">
+          <i class="ph-bold ph-cpu"></i>
+          <span id="deviceText">Local Compute</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+
+      <!-- Left Column: Audio Input & Control Panel -->
+      <section class="card glass-card input-section">
+        <div class="card-header">
+          <h2><i class="ph-duotone ph-microphone-stage"></i> Audio Input</h2>
+          <span class="step-indicator">Step 1 of 3</span>
+        </div>
+
+        <!-- Input Mode Selector Tabs -->
+        <div class="tab-group">
+          <button class="tab-btn active" id="tabUpload">
+            <i class="ph-bold ph-upload-simple"></i> Upload File
+          </button>
+          <button class="tab-btn" id="tabRecord">
+            <i class="ph-bold ph-microphone"></i> Record Live
+          </button>
+        </div>
+
+        <!-- Tab 1: Drag and Drop Upload -->
+        <div class="tab-content" id="contentUpload">
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="audioFileInput" accept="audio/*" hidden>
+            <div class="drop-icon">
+              <i class="ph-duotone ph-cloud-arrow-up"></i>
+            </div>
+            <h3>Drag & Drop audio recording here</h3>
+            <p>Supports <strong>WAV, MP3, FLAC, OGG</strong> (3s optimal)</p>
+            <button class="btn btn-secondary" onclick="document.getElementById('audioFileInput').click()">
+              <i class="ph-bold ph-folder-open"></i> Browse Files
+            </button>
+          </div>
+
+          <!-- File Info Banner (Shown after selection) -->
+          <div class="file-banner hidden" id="fileBanner">
+            <div class="file-meta">
+              <i class="ph-duotone ph-music-note"></i>
+              <div class="file-details">
+                <span class="file-name" id="fileName">recording.wav</span>
+                <span class="file-size" id="fileSize">0 KB</span>
+              </div>
+            </div>
+            <button class="btn-icon danger" id="removeFileBtn" title="Remove file">
+              <i class="ph-bold ph-x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Live Microphone Recording -->
+        <div class="tab-content hidden" id="contentRecord">
+          <div class="recorder-box">
+            <div class="timer-display" id="recordTimer">00:00</div>
+            <div class="visualizer-container">
+              <canvas id="visualizerCanvas" width="400" height="80"></canvas>
+            </div>
+            <div class="recorder-controls">
+              <button class="btn btn-record" id="recordBtn">
+                <i class="ph-bold ph-microphone"></i> Start 3s Recording
+              </button>
+              <button class="btn btn-secondary hidden" id="stopRecordBtn">
+                <i class="ph-bold ph-stop"></i> Stop
+              </button>
+            </div>
+            <p class="help-text">Place device microphone near chest or breath flow for optimal acoustic capture.</p>
+          </div>
+        </div>
+
+        <!-- Audio Player Preview -->
+        <div class="audio-player-container hidden" id="playerContainer">
+          <audio id="audioPreview" controls></audio>
+        </div>
+
+        <!-- Symptom Questionnaire Accordion -->
+        <div class="symptom-section">
+          <div class="accordion-header" id="symptomAccordionHeader">
+            <span><i class="ph-duotone ph-clipboard-text"></i> Symptom Context & Risk Factors (Optional)</span>
+            <i class="ph-bold ph-caret-down" id="accordionCaret"></i>
+          </div>
+          <div class="accordion-body hidden" id="symptomAccordionBody">
+            
+            <div class="symptom-group-title">PRIMARY SYMPTOMS</div>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkFever">
+                <span class="checkbox-custom"></span>
+                Fever / Elevated Temperature
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkDyspnea">
+                <span class="checkbox-custom"></span>
+                Shortness of Breath / Dyspnea
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkChestPain">
+                <span class="checkbox-custom"></span>
+                Chest Pain or Tightness
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkFatigue">
+                <span class="checkbox-custom"></span>
+                Severe Fatigue / Body Aches
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkNightSweats">
+                <span class="checkbox-custom"></span>
+                Chills / Night Sweats
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkStridor">
+                <span class="checkbox-custom"></span>
+                Audible Wheezing / Whistling
+              </label>
+            </div>
+
+            <div class="symptom-group-title">COUGH CHARACTERISTICS</div>
+            <div class="input-grid">
+              <div class="input-field-col">
+                <label for="selCoughType">Cough Type:</label>
+                <select id="selCoughType" class="select-input">
+                  <option value="none">No Cough</option>
+                  <option value="dry">Dry Cough</option>
+                  <option value="wet">Wet / Productive Cough</option>
+                </select>
+              </div>
+              <div class="input-field-col">
+                <label for="selCoughFreq">Cough Frequency:</label>
+                <select id="selCoughFreq" class="select-input">
+                  <option value="none">None</option>
+                  <option value="occasional">Occasional</option>
+                  <option value="frequent">Frequent</option>
+                  <option value="constant">Persistent / Constant</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="symptom-group-title">MEDICAL HISTORY & RISK FACTORS</div>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkAsthmaCOPD">
+                <span class="checkbox-custom"></span>
+                Pre-existing Asthma / COPD
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkHeartDisease">
+                <span class="checkbox-custom"></span>
+                Pre-existing Heart Disease
+              </label>
+            </div>
+            
+            <div class="input-grid">
+              <div class="input-field-col">
+                <label for="selSmoking">Smoking / Vaping:</label>
+                <select id="selSmoking" class="select-input">
+                  <option value="never">Never Smoked</option>
+                  <option value="former">Former Smoker</option>
+                  <option value="active">Active Smoker / Vaper</option>
+                </select>
+              </div>
+              <div class="input-field-col">
+                <label for="numAge">Patient Age:</label>
+                <input type="number" id="numAge" min="0" max="120" placeholder="Years" class="text-input">
+              </div>
+            </div>
+
+            <div class="input-field">
+              <label for="numDuration">Symptom Duration (days):</label>
+              <input type="number" id="numDuration" min="0" max="60" value="0">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="action-bar">
+          <button class="btn btn-primary" id="analyzeBtn" disabled>
+            <i class="ph-bold ph-sparkle"></i> Run Edge AI Screening
+          </button>
+        </div>
+
+      </section>
+
+
+      <!-- Right Column: Analysis Results & Triage -->
+      <section class="card glass-card results-section">
+        <div class="card-header">
+          <h2><i class="ph-duotone ph-chart-bar-horizontal"></i> Classification & Risk Triage</h2>
+          <span class="step-indicator">Step 2 of 3</span>
+        </div>
+
+        <!-- Empty Placeholder State -->
+        <div class="placeholder-state" id="emptyState">
+          <div class="placeholder-icon">
+            <i class="ph-duotone ph-waveform"></i>
+          </div>
+          <h3>No Audio Analyzed Yet</h3>
+          <p>Upload or record a respiratory sound sample and click <strong>Run Edge AI Screening</strong> to view real-time acoustic classification.</p>
+        </div>
+
+        <!-- Loading Spinner State -->
+        <div class="loading-state hidden" id="loadingState">
+          <div class="cyber-spinner"></div>
+          <h3>Processing Acoustic Signal...</h3>
+          <p id="loadingStatusText">Executing local Mel preprocessing & V5 model inference...</p>
+        </div>
+
+        <!-- Results View Container -->
+        <div class="results-container hidden" id="resultsContainer">
+          
+          <!-- Primary Prediction Hero Banner -->
+          <div class="hero-prediction" id="heroPredictionCard">
+            <div class="hero-label">PRIMARY ACOUSTIC CATEGORY</div>
+            <div class="hero-title-group">
+              <h1 id="predictedClassTitle">NORMAL</h1>
+              <div class="confidence-badge" id="confidenceBadge">0.0% Confidence</div>
+            </div>
+            <p class="hero-subtext" id="classDescriptionText">Breath sound characteristics are consistent with normal vesicular patterns.</p>
+          </div>
+
+          <!-- 4-Class Probability Distribution Bars -->
+          <div class="probability-card">
+            <h3>Class Probabilities (Softmax Distribution)</h3>
+            
+            <div class="prob-row" data-class="normal">
+              <div class="prob-meta">
+                <span class="prob-name"><i class="ph-bold ph-check-circle"></i> Normal</span>
+                <span class="prob-val" id="valNormal">0.0%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill normal" id="barNormal" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="prob-row" data-class="wheeze">
+              <div class="prob-meta">
+                <span class="prob-name"><i class="ph-bold ph-activity"></i> Wheeze</span>
+                <span class="prob-val" id="valWheeze">0.0%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill wheeze" id="barWheeze" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="prob-row" data-class="crackle">
+              <div class="prob-meta">
+                <span class="prob-name"><i class="ph-bold ph-lightning"></i> Crackle</span>
+                <span class="prob-val" id="valCrackle">0.0%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill crackle" id="barCrackle" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="prob-row" data-class="wheeze_crackle">
+              <div class="prob-meta">
+                <span class="prob-name"><i class="ph-bold ph-warning-circle"></i> Wheeze + Crackle</span>
+                <span class="prob-val" id="valWheezeCrackle">0.0%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill wheeze-crackle" id="barWheezeCrackle" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Triage Risk Advisory Card -->
+          <div class="triage-card" id="triageCard">
+            <div class="triage-header">
+              <h3><i class="ph-duotone ph-shield-warning"></i> Non-Diagnostic Advisory</h3>
+              <span class="risk-badge low" id="riskBadge">LOW RISK</span>
+            </div>
+            <p class="advisory-text" id="advisoryText">Acoustic pattern is consistent with normal breath sounds.</p>
+            <div class="flags-tags" id="flagsContainer">
+              <!-- Dynamically populated flags -->
+            </div>
+          </div>
+
+          <!-- Execution Specs Footer -->
+          <div class="specs-footer">
+            <div class="spec-item">
+              <span class="spec-label">MODEL</span>
+              <span class="spec-val" id="specModelVer">option_b_v5</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">LATENCY</span>
+              <span class="spec-val" id="specLatency">0.0 ms</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">GATE STATUS</span>
+              <span class="spec-val" id="specGate">PASSED</span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Medical Disclaimer Footer -->
+    <footer class="app-footer">
+      <div class="disclaimer-content">
+        <i class="ph-bold ph-info"></i>
+        <span><strong>NON-DIAGNOSTIC ADVISORY:</strong> This Edge-AI screening application provides automated acoustic feature extraction and is intended for pre-screening purposes only. It does NOT provide a medical diagnosis. Consult a qualified healthcare professional for medical concerns.</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
